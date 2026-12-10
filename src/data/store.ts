@@ -1,5 +1,6 @@
 // Small helpers for reading and saving settings, swaps and the workout in progress.
 
+import { cleanCustom, type Customisations } from '../engine/custom'
 import type { Swaps } from '../engine/programme'
 import type { ActiveSession } from '../engine/session'
 import type { Log, SnowDB } from './db'
@@ -22,6 +23,9 @@ export const saveSettings = (db: SnowDB, s: Settings) => setMeta(db, 'settings',
 
 export const getSwaps = async (db: SnowDB): Promise<Swaps> => (await getMeta<Swaps>(db, 'swaps')) ?? {}
 export const saveSwaps = (db: SnowDB, s: Swaps) => setMeta(db, 'swaps', s)
+
+export const getCustom = async (db: SnowDB): Promise<Customisations> => cleanCustom(await getMeta(db, 'custom'))
+export const saveCustom = (db: SnowDB, c: Customisations) => setMeta(db, 'custom', c)
 
 export const getActive = (db: SnowDB) => getMeta<ActiveSession>(db, 'active')
 export const saveActive = (db: SnowDB, s: ActiveSession) => setMeta(db, 'active', s)

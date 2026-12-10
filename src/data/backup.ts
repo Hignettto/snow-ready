@@ -1,9 +1,10 @@
 // Backup file (JSON): export, careful import, and undo of the last import.
 
+import { cleanCustom, type Customisations } from '../engine/custom'
 import { isISODate } from '../engine/dates'
 import { baseType, CAMP_DATES, type Swaps } from '../engine/programme'
 import type { Log, SnowDB } from './db'
-import { DEFAULT_SETTINGS, getSettings, getSwaps, type Settings } from './store'
+import { DEFAULT_SETTINGS, getCustom, getSettings, getSwaps, type Settings } from './store'
 
 export const APP_NAME = 'snow-ready'
 export const EXPORT_VERSION = 1
@@ -15,6 +16,8 @@ export interface Backup {
   logs: Log[]
   swaps: Swaps
   settings: Settings
+  /** Added in v1.1; older backups have none. */
+  custom?: Customisations
 }
 
 export class ImportError extends Error {}
@@ -27,6 +30,7 @@ export async function makeBackup(db: SnowDB, now = new Date()): Promise<Backup> 
     logs: await db.logs.toArray(),
     swaps: await getSwaps(db),
     settings: await getSettings(db),
+    custom: await getCustom(db),
   }
 }
 
@@ -96,7 +100,7 @@ export function parseBackup(text: string, now = Date.now()): Backup {
     roundRestSeconds: num(s.roundRestSeconds, DEFAULT_SETTINGS.roundRestSeconds) || DEFAULT_SETTINGS.roundRestSeconds,
     sound: typeof s.sound === 'boolean' ? s.sound : true,
   }
-  return { app: APP_NAME, exportVersion: EXPORT_VERSION, exportedAt: String(raw.exportedAt ?? ''), logs, swaps: checkSwaps(raw.swaps), settings }
+  return { app: APP_NAME, exportVersion: EXPORT_VERSION, exportedAt: String(raw.exportedAt ?? ''), logs, swaps: checkSwaps(raw.swaps), settings, custom: cleanCustom(raw.custom) }
 }
 
 /**
@@ -116,6 +120,7 @@ async function writeAll(db: SnowDB, b: Backup) {
   await db.logs.bulkAdd(b.logs)
   await db.meta.put({ key: 'swaps', value: b.swaps })
   await db.meta.put({ key: 'settings', value: b.settings })
+  await db.meta.put({ key: 'custom', value: b.custom ?? {} })
 }
 
 export async function hasUndoImport(db: SnowDB) {

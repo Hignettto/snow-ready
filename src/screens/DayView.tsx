@@ -3,13 +3,14 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 import { db, type Log } from '../data/db'
-import { deleteLog, getSettings, getSwaps, saveLog, saveSwaps } from '../data/store'
+import { deleteLog, getCustom, getSettings, getSwaps, saveLog, saveSwaps } from '../data/store'
 import { shortDate, type ISODate } from '../engine/dates'
 import { demoUrl, EXERCISES } from '../engine/exercises'
 import { doseText, planSession, READINESS, type Readiness } from '../engine/prescription'
 import { applySwap, CAMP_DATES, canSwap, SESSION_NAMES, sessionType, swapWarnings, SWAP_CUTOFF } from '../engine/programme'
 import { buildQueue, estimateMinutes } from '../engine/queue'
 import type { LogStatus } from '../engine/session'
+import { Diagram } from './Diagram'
 import { minutesText, Seg, Sheet, STATUS_LABEL } from './ui'
 
 export function DayView({
@@ -28,15 +29,16 @@ export function DayView({
   const swaps = useLiveQuery(() => getSwaps(db), [])
   const settings = useLiveQuery(() => getSettings(db), [])
   const log = useLiveQuery(() => db.logs.get(date), [date])
+  const custom = useLiveQuery(() => getCustom(db), [])
   const [readiness, setReadiness] = useState<Readiness>('ready')
   const [rounds, setRounds] = useState<number | undefined>(undefined)
   const [moving, setMoving] = useState(false)
   const [notes, setNotes] = useState<string | null>(null)
 
-  if (!swaps || !settings) return null
+  if (!swaps || !settings || !custom) return null
 
   const type = sessionType(date, swaps)
-  const plan = planSession(date, type, readiness, rounds)
+  const plan = planSession(date, type, readiness, rounds, custom)
   const steps = buildQueue(plan, settings)
   const minutes = plan.exercises.length ? estimateMinutes(steps) : 0
   const future = date > today
@@ -136,23 +138,37 @@ export function DayView({
 
       {plan.exercises.length > 0 && (
         <div className="card">
+          <p className="small-print muted">Tap an exercise for its diagram and how-to.</p>
           {plan.type === 'strength' && <p className="small-print muted">2 min warm-up, then each round in order with {settings.restSeconds} sec rests. {settings.roundRestSeconds} sec between rounds. 2 min cooldown.</p>}
           <ol className="exlist">
             {plan.exercises.map((e) => (
               <li key={e.exerciseId}>
-                <div className="row">
-                  <div className="grow">
-                    <div className="exname">{e.name}</div>
-                    <div className="muted small-print">
-                      {doseText(e)}
-                      {e.load ? ` · ${e.load}` : ''}
-                      {e.note ? ` · ${e.note}` : ''}
+                <details>
+                  <summary className="row">
+                    <div className="grow">
+                      <div className="exname">{e.name}</div>
+                      <div className="muted small-print">
+                        {doseText(e)}
+                        {e.load ? ` · ${e.load}` : ''}
+                        {e.note ? ` · ${e.note}` : ''}
+                      </div>
                     </div>
+                    <span className="chev" aria-hidden="true">
+                      ▾
+                    </span>
+                  </summary>
+                  <div className="col how">
+                    <Diagram id={e.exerciseId} />
+                    <ul className="cues">
+                      {EXERCISES[e.exerciseId].cues.map((c) => (
+                        <li key={c}>{c}</li>
+                      ))}
+                    </ul>
+                    <a className="demo" href={demoUrl(EXERCISES[e.exerciseId])} target="_blank" rel="noreferrer">
+                      ▶ Watch a video demo
+                    </a>
                   </div>
-                  <a className="demo" href={demoUrl(EXERCISES[e.exerciseId])} target="_blank" rel="noreferrer" aria-label={`Watch a demo of ${e.name}`}>
-                    ▶ Demo
-                  </a>
-                </div>
+                </details>
               </li>
             ))}
           </ol>

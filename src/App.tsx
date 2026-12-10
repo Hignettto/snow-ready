@@ -3,21 +3,23 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useState } from 'react'
 import { db } from './data/db'
-import { clearActive, getActive, getSettings, getSwaps, saveActive } from './data/store'
+import { clearActive, getActive, getCustom, getSettings, getSwaps, saveActive } from './data/store'
 import { todayISO, type ISODate } from './engine/dates'
 import { planSession, type Readiness } from './engine/prescription'
 import { sessionType } from './engine/programme'
 import { startSession } from './engine/session'
 import { CalendarScreen } from './screens/CalendarScreen'
+import { ExercisesScreen } from './screens/ExercisesScreen'
 import { GuidedScreen } from './screens/GuidedScreen'
 import { HistoryScreen } from './screens/HistoryScreen'
 import { SettingsScreen } from './screens/SettingsScreen'
 import { TodayScreen } from './screens/TodayScreen'
 
-type Tab = 'today' | 'calendar' | 'history' | 'settings'
+type Tab = 'today' | 'calendar' | 'exercises' | 'history' | 'settings'
 const TABS: { id: Tab; label: string; icon: string }[] = [
   { id: 'today', label: 'Today', icon: '🏂' },
   { id: 'calendar', label: 'Calendar', icon: '📅' },
+  { id: 'exercises', label: 'Exercises', icon: '🏋️' },
   { id: 'history', label: 'History', icon: '📈' },
   { id: 'settings', label: 'Settings', icon: '⚙️' },
 ]
@@ -59,7 +61,7 @@ export default function App() {
 
   const start = async (date: ISODate, readiness: Readiness, rounds: number) => {
     const swaps = await getSwaps(db)
-    const plan = planSession(date, sessionType(date, swaps), readiness, rounds)
+    const plan = planSession(date, sessionType(date, swaps), readiness, rounds, await getCustom(db))
     try {
       await saveActive(db, startSession(plan, settings, Date.now()))
       setGuiding(true)
@@ -75,6 +77,7 @@ export default function App() {
         {storageWarning && <p className="error center">{storageWarning}</p>}
         {tab === 'today' && <TodayScreen today={today} active={active} onStart={start} onResume={resume} onDiscard={() => clearActive(db)} onBackup={() => setTab('settings')} />}
         {tab === 'calendar' && <CalendarScreen today={today} activeDate={active?.date ?? null} onStart={start} onResume={resume} />}
+        {tab === 'exercises' && <ExercisesScreen today={today} />}
         {tab === 'history' && <HistoryScreen today={today} />}
         {tab === 'settings' && <SettingsScreen storageWarning={storageWarning} />}
       </main>

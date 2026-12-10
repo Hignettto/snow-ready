@@ -1,5 +1,6 @@
 // What a session contains on a given date and readiness level.
 
+import { applyCustom, type Customisations } from './custom'
 import { EXERCISES } from './exercises'
 import type { ISODate } from './dates'
 import { phaseFor, type Phase, SESSION_NAMES, type SessionType } from './programme'
@@ -137,7 +138,7 @@ export function mobilitySession(kind: 'full' | 'gentle' | 'recovery'): Prescribe
  * Builds the plan for one date. `requestedRounds` is the user's choice and is
  * always clamped to what the phase and readiness allow.
  */
-export function planSession(date: ISODate, type: SessionType, readiness: Readiness, requestedRounds?: number): SessionPlan {
+export function planSession(date: ISODate, type: SessionType, readiness: Readiness, requestedRounds?: number, custom?: Customisations): SessionPlan {
   const phase = phaseFor(date)
   const base = { date, phase, readiness, warmup: false, rounds: 0, maxRounds: 0 }
 
@@ -148,25 +149,29 @@ export function planSession(date: ISODate, type: SessionType, readiness: Readine
         ...base,
         type: 'easy-mobility',
         title: 'Gentle mobility (instead of strength)',
-        exercises: mobilitySession('gentle').slice(0, 4),
+        exercises: applyCustom(mobilitySession('gentle'), 'easy-mobility', custom, readiness).slice(0, 4),
         notice: r === 'pain' ? 'Strength is off today because of pain. Skip anything that hurts.' : 'Strength is off today. Do this only if it feels good, or rest.',
       }
     }
     const maxRounds = readiness === 'sore' ? 1 : phase.maxRounds
     const rounds = Math.min(maxRounds, Math.max(1, requestedRounds ?? phase.defaultRounds))
-    return { ...base, type, title: SESSION_NAMES.strength, exercises: strengthCircuit(phase, readiness), rounds, maxRounds, warmup: true }
+    return { ...base, type, title: SESSION_NAMES.strength, exercises: applyCustom(strengthCircuit(phase, readiness), 'strength', custom, readiness), rounds, maxRounds, warmup: true }
   }
 
   if (type === 'strength') {
     // A strength session moved into the recovery days is never allowed: fall back to gentle mobility.
-    return { ...base, type: 'easy-mobility', title: SESSION_NAMES['easy-mobility'], exercises: mobilitySession('gentle') }
+    return { ...base, type: 'easy-mobility', title: SESSION_NAMES['easy-mobility'], exercises: applyCustom(mobilitySession('gentle'), 'easy-mobility', custom, readiness) }
   }
 
   if (type === 'rest') return { ...base, type, title: SESSION_NAMES.rest, exercises: [], notice: 'Full rest, or an optional easy walk.' }
 
   const tired = readiness === 'exhausted' || readiness === 'pain'
   const exercises =
-    type === 'recovery' ? mobilitySession('recovery') : type === 'mobility' && !tired ? mobilitySession('full') : mobilitySession('gentle')
+    type === 'recovery'
+      ? applyCustom(mobilitySession('recovery'), 'recovery', custom, readiness)
+      : type === 'mobility' && !tired
+        ? applyCustom(mobilitySession('full'), 'mobility', custom, readiness)
+        : applyCustom(mobilitySession('gentle'), type === 'mobility' ? 'mobility' : 'easy-mobility', custom, readiness)
   return {
     ...base,
     type,

@@ -17,6 +17,7 @@ import {
 } from '../engine/session'
 import { extendTimer, formatClock, pauseTimer, remainingMs, startTimer } from '../engine/timer'
 import { beep, unlockAudio, useWakeLock, wakeLockSupported } from './device'
+import { Diagram } from './Diagram'
 import { minutesText, Sheet, STATUS_LABEL } from './ui'
 
 const KIND_LABEL = { warmup: 'Warm-up', work: 'Exercise', rest: 'Rest', roundRest: 'Round recovery', cooldown: 'Cooldown' }
@@ -149,8 +150,11 @@ export function GuidedScreen({ initial, sound, onClose }: { initial: ActiveSessi
         {isRest && next && (
           <div className="up-next">
             Next: <strong>{next.name}</strong> · {next.detail}
+            <Diagram id={next.exerciseId} compact />
           </div>
         )}
+
+        {!isRest && <Diagram id={step.exerciseId} />}
 
         {!isRest && ex && (
           <ul className="cues">
