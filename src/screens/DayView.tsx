@@ -11,6 +11,7 @@ import { applySwap, CAMP_DATES, canSwap, SESSION_NAMES, sessionType, swapWarning
 import { buildQueue, estimateMinutes } from '../engine/queue'
 import type { LogStatus } from '../engine/session'
 import { Diagram } from './Diagram'
+import { MuscleMap } from './MuscleMap'
 import { minutesText, Seg, Sheet, STATUS_LABEL } from './ui'
 
 export function DayView({
@@ -139,7 +140,7 @@ export function DayView({
       {plan.exercises.length > 0 && (
         <div className="card">
           <p className="small-print muted">Tap an exercise for its diagram and how-to.</p>
-          {plan.type === 'strength' && <p className="small-print muted">2 min warm-up, then each round in order with {settings.restSeconds} sec rests. {settings.roundRestSeconds} sec between rounds. 2 min cooldown.</p>}
+          {plan.type === 'strength' && <p className="small-print muted">About 5 min hands-free warm-up, then each round in order with {settings.restSeconds} sec rests, {settings.roundRestSeconds} sec between rounds, and a 5 min stretch to finish.</p>}
           <ol className="exlist">
             {plan.exercises.map((e) => (
               <li key={e.exerciseId}>
@@ -159,6 +160,7 @@ export function DayView({
                   </summary>
                   <div className="col how">
                     <Diagram id={e.exerciseId} />
+                    <MuscleMap id={e.exerciseId} />
                     <ul className="cues">
                       {EXERCISES[e.exerciseId].cues.map((c) => (
                         <li key={c}>{c}</li>

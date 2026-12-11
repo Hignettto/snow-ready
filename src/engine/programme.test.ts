@@ -4,14 +4,14 @@ import { applySwap, baseType, CAMP_DATES, canSwap, daysToGo, phaseFor, sessionTy
 import { planSession } from './prescription'
 
 describe('calendar', () => {
-  it('has 45 camp days from 10 Dec to 23 Jan', () => {
-    expect(CAMP_DATES).toHaveLength(45)
+  it('has 43 camp days from 10 Dec to 21 Jan', () => {
+    expect(CAMP_DATES).toHaveLength(43)
     expect(CAMP_DATES[0]).toBe('2026-12-10')
-    expect(CAMP_DATES[44]).toBe('2027-01-23')
+    expect(CAMP_DATES[42]).toBe('2027-01-21')
   })
   it('counts down correctly and never goes negative', () => {
-    expect(daysToGo('2026-12-10')).toBe(45)
-    expect(daysToGo('2027-01-24')).toBe(0)
+    expect(daysToGo('2026-12-10')).toBe(42)
+    expect(daysToGo('2027-01-21')).toBe(0)
     expect(daysToGo('2027-02-10')).toBe(0)
   })
   it('handles month and year boundaries', () => {
@@ -29,9 +29,11 @@ describe('calendar', () => {
     expect(baseType('2026-12-11')).toBe('strength') // Fri
     expect(baseType('2026-12-12')).toBe('recovery') // Sat
     expect(baseType('2026-12-13')).toBe('rest') // Sun
-    expect(baseType('2027-01-20')).toBe('strength') // Wed, taper
-    expect(baseType('2027-01-21')).toBe('easy-mobility')
-    expect(baseType('2027-01-23')).toBe('easy-mobility')
+    expect(baseType('2027-01-15')).toBe('strength') // Fri, taper
+    expect(baseType('2027-01-18')).toBe('strength') // Mon, taper
+    expect(baseType('2027-01-19')).toBe('easy-mobility') // no strength in the last 3 days
+    expect(baseType('2027-01-20')).toBe('easy-mobility')
+    expect(baseType('2027-01-21')).toBe('easy-mobility') // flight day
   })
   it('never has strength on consecutive days by default', () => {
     for (let i = 1; i < CAMP_DATES.length; i++) {
@@ -57,7 +59,7 @@ describe('swaps', () => {
     expect(applySwap('2026-12-14', '2026-12-15', s)).toEqual({})
   })
   it('blocks swaps into the taper/recovery, the past, and logged days', () => {
-    expect(canSwap('2027-01-15', '2027-01-21', '2026-12-10', none)).toMatch(/18 January/)
+    expect(canSwap('2027-01-13', '2027-01-15', '2026-12-10', none)).toMatch(/taper/)
     expect(canSwap('2026-12-11', '2026-12-12', '2026-12-12', none)).toMatch(/Past/)
     expect(canSwap('2026-12-14', '2026-12-15', '2026-12-10', (d) => d === '2026-12-15')).toMatch(/logged/)
     expect(canSwap('2026-12-14', '2026-12-15', '2026-12-10', none)).toBeNull()

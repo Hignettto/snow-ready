@@ -18,6 +18,7 @@ import {
 import { extendTimer, formatClock, pauseTimer, remainingMs, startTimer } from '../engine/timer'
 import { beep, unlockAudio, useWakeLock, wakeLockSupported } from './device'
 import { Diagram } from './Diagram'
+import { MuscleMap } from './MuscleMap'
 import { minutesText, Sheet, STATUS_LABEL } from './ui'
 
 const KIND_LABEL = { warmup: 'Warm-up', work: 'Exercise', rest: 'Rest', roundRest: 'Round recovery', cooldown: 'Cooldown' }
@@ -65,8 +66,9 @@ export function GuidedScreen({ initial, sound, onClose }: { initial: ActiveSessi
     update(f(saved.current, t))
   }
 
+  const ride = s.type === 'ride-am' || s.type === 'ride-pm'
   const finish = async (save: boolean) => {
-    if (save) {
+    if (save && !ride) {
       const sum = summarise(saved.current, Date.now())
       await saveLog(db, {
         date: s.date,
@@ -91,7 +93,7 @@ export function GuidedScreen({ initial, sound, onClose }: { initial: ActiveSessi
     const sum = summarise(s, now)
     return (
       <div className="screen guided">
-        <h1>Workout finished 🎉</h1>
+        <h1>{ride ? (s.type === 'ride-am' ? 'Warmed up. Have a great day! 🏂' : 'All done. Rest well 🌙') : 'Workout finished 🎉'}</h1>
         <div className="card">
           <div className="name">{STATUS_LABEL[sum.status]}</div>
           <div className="muted">
@@ -99,9 +101,9 @@ export function GuidedScreen({ initial, sound, onClose }: { initial: ActiveSessi
             {minutesText(sum.durationSeconds)}
           </div>
         </div>
-        <FinishForm notes={notes} setNotes={setNotes} readiness={readiness} setReadiness={setReadiness} />
+        {!ride && <FinishForm notes={notes} setNotes={setNotes} readiness={readiness} setReadiness={setReadiness} />}
         <button className="primary big" onClick={() => finish(true)}>
-          Save workout
+          {ride ? 'Done' : 'Save workout'}
         </button>
         <button onClick={() => act(previousStep)}>‹ Back to last step</button>
       </div>
@@ -155,6 +157,7 @@ export function GuidedScreen({ initial, sound, onClose }: { initial: ActiveSessi
         )}
 
         {!isRest && <Diagram id={step.exerciseId} />}
+        {!isRest && <MuscleMap id={step.exerciseId} />}
 
         {!isRest && ex && (
           <ul className="cues">

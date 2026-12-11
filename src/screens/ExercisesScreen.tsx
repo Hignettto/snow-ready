@@ -10,12 +10,13 @@ import { CATEGORY_NAMES, demoUrl, EXERCISES, type Category } from '../engine/exe
 import { doseText, mobilitySession, strengthCircuit, type Prescribed } from '../engine/prescription'
 import { LAST_DAY, phaseFor, PHASES, START } from '../engine/programme'
 import { Diagram } from './Diagram'
+import { MuscleMap } from './MuscleMap'
 import { Header } from './ui'
 
 /** The built-in exercises of a plan, as set for the current phase. */
 function baseFor(key: PlanKey, today: ISODate): Prescribed[] {
-  if (key === 'mobility') return mobilitySession('full')
-  if (key === 'recovery') return mobilitySession('recovery')
+  if (key === 'mobility') return mobilitySession('full', today)
+  if (key === 'recovery') return mobilitySession('recovery', today)
   if (key === 'easy-mobility') return mobilitySession('gentle')
   const d = today < START ? START : today > LAST_DAY ? LAST_DAY : today
   const p = phaseFor(d)
@@ -129,6 +130,7 @@ export function ExercisesScreen({ today }: { today: ISODate }) {
               </summary>
               <div className="col how">
                 <Diagram id={e.id} />
+                <MuscleMap id={e.id} />
                 <ul className="cues">
                   {e.cues.map((c) => (
                     <li key={c}>{c}</li>

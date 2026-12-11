@@ -35,7 +35,7 @@ export async function makeBackup(db: SnowDB, now = new Date()): Promise<Backup> 
 }
 
 const STATUSES = ['completed', 'partial', 'skipped', 'tennis']
-const TYPES = ['strength', 'mobility', 'recovery', 'rest', 'easy-mobility']
+const TYPES = ['strength', 'mobility', 'recovery', 'rest', 'easy-mobility', 'ride-am', 'ride-pm']
 const READY = ['ready', 'sore', 'exhausted', 'pain', null]
 const num = (v: unknown, d = 0) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? v : d)
 

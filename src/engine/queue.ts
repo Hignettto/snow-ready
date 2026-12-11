@@ -1,6 +1,6 @@
 // Turns a session plan into the ordered list of steps the guided screen walks through.
 
-import { doseText, type Prescribed, type SessionPlan } from './prescription'
+import { COOLDOWN, doseText, WARMUP, type Prescribed, type SessionPlan } from './prescription'
 
 export type StepKind = 'warmup' | 'work' | 'rest' | 'roundRest' | 'cooldown'
 
@@ -25,9 +25,9 @@ export interface QueueSettings {
 }
 
 /** Timed per-side movements become two steps (left, then right) so each side gets its own timer. */
-function workSteps(p: Prescribed, round?: number): Step[] {
+function workSteps(p: Prescribed, round?: number, kind: StepKind = 'work'): Step[] {
   const base: Step = {
-    kind: 'work',
+    kind,
     exerciseId: p.exerciseId,
     name: p.name,
     detail: doseText(p),
@@ -47,7 +47,7 @@ function workSteps(p: Prescribed, round?: number): Step[] {
 export function buildQueue(plan: SessionPlan, settings: QueueSettings): Step[] {
   if (plan.type !== 'strength') return plan.exercises.flatMap((p) => workSteps(p))
 
-  const steps: Step[] = [{ kind: 'warmup', exerciseId: 'warmup', name: 'Warm-up', detail: '2 min', seconds: 120 }]
+  const steps: Step[] = WARMUP.flatMap((p) => workSteps(p, undefined, 'warmup'))
   for (let r = 1; r <= plan.rounds; r++) {
     plan.exercises.forEach((p, i) => {
       steps.push(...workSteps(p, r))
@@ -59,7 +59,7 @@ export function buildQueue(plan: SessionPlan, settings: QueueSettings): Step[] {
       steps.push({ kind: 'roundRest', exerciseId: 'rest', name: 'Round recovery', detail: `${settings.roundRestSeconds} sec`, seconds: settings.roundRestSeconds, round: r })
     }
   }
-  steps.push({ kind: 'cooldown', exerciseId: 'cooldown', name: 'Cooldown', detail: '2 min', seconds: 120 })
+  steps.push(...COOLDOWN.flatMap((p) => workSteps(p, undefined, 'cooldown')))
   return steps
 }
 
@@ -69,7 +69,7 @@ export function estimateMinutes(steps: Step[]): number {
   for (const st of steps) {
     if (st.seconds) s += st.seconds
     if (st.reps) s += st.reps * 4 * (st.perSide ? 2 : 1)
-    if (st.kind === 'work') s += 10
+    if (st.kind === 'work' || st.kind === 'warmup' || st.kind === 'cooldown') s += 6
   }
   return Math.max(1, Math.round(s / 60))
 }

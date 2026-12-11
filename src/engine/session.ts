@@ -25,12 +25,14 @@ export interface ActiveSession {
 }
 
 const isRest = (s: Step | undefined) => s?.kind === 'rest' || s?.kind === 'roundRest'
+/** Rests, and timed warm-up and cooldown moves, run hands-free: they start and move on by themselves. */
+export const isAuto = (s: Step | undefined) => isRest(s) || ((s?.kind === 'warmup' || s?.kind === 'cooldown') && !!s.seconds)
 
-/** Moves to a step and sets up its timer. Rests start counting straight away. */
+/** Moves to a step and sets up its timer. Hands-free steps start counting straight away. */
 export function goTo(s: ActiveSession, index: number, now: number): ActiveSession {
   const step = s.steps[index]
   let timer = newTimer(step?.seconds ?? 0)
-  if (isRest(step)) timer = startTimer(timer, now)
+  if (isAuto(step)) timer = startTimer(timer, now)
   return { ...s, index, timer }
 }
 
@@ -69,7 +71,7 @@ export function tick(s: ActiveSession, now: number): ActiveSession {
   if (isFinished(s)) return s
   const timer = tickTimer(s.timer, now)
   if (timer === s.timer) return s
-  if (timer.status === 'done' && isRest(s.steps[s.index])) return completeStep({ ...s, timer }, now)
+  if (timer.status === 'done' && isAuto(s.steps[s.index])) return completeStep({ ...s, timer }, now)
   return { ...s, timer }
 }
 

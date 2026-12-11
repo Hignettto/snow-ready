@@ -8,7 +8,7 @@ import { DEPARTURE, inCamp, LAST_DAY, phaseFor, SESSION_NAMES, sessionType, STAR
 import { DayView } from './DayView'
 import { Header } from './ui'
 
-const ICON = { strength: 'S', mobility: 'M', recovery: 'W', rest: '·', 'easy-mobility': 'G' }
+const ICON = { strength: 'S', mobility: 'M', recovery: 'W', rest: '·', 'easy-mobility': 'G', 'ride-am': 'R', 'ride-pm': 'R' }
 const MARK = { completed: '✓', partial: '½', skipped: '✕', tennis: '🎾' }
 
 export function CalendarScreen({
@@ -27,8 +27,8 @@ export function CalendarScreen({
   const [selected, setSelected] = useState<ISODate>(inCamp(today) ? today : today > LAST_DAY ? LAST_DAY : START)
   if (!swaps || !logs) return null
   const byDate = new Map(logs.map((l) => [l.date, l]))
-  // Monday 7 Dec to Sunday 24 Jan: 7 full weeks
-  const grid = datesFrom('2026-12-07', DEPARTURE)
+  // Monday 7 Dec to Sunday 24 Jan: 7 full weeks (flight on Thu 21 Jan)
+  const grid = datesFrom('2026-12-07', '2027-01-24')
 
   return (
     <div className="screen">
@@ -40,13 +40,6 @@ export function CalendarScreen({
           </div>
         ))}
         {grid.map((d) => {
-          if (d === DEPARTURE) {
-            return (
-              <div key={d} className="cell go" aria-label="24 January, departure">
-                <span className="n">24</span>✈️
-              </div>
-            )
-          }
           if (!inCamp(d)) return <div key={d} className="cell empty" />
           const type = sessionType(d, swaps)
           const log = byDate.get(d)
@@ -55,7 +48,7 @@ export function CalendarScreen({
           return (
             <button key={d} className={cls} onClick={() => setSelected(d)} aria-label={`${d}: ${SESSION_NAMES[type]}${log ? `, ${log.status}` : ''}`}>
               <span className="n">{Number(d.slice(8))}</span>
-              <span className="t">{log ? MARK[log.status] : ICON[type]}</span>
+              <span className="t">{log ? MARK[log.status] : d === DEPARTURE ? '✈️' : ICON[type]}</span>
             </button>
           )
         })}

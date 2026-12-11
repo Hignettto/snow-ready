@@ -3,6 +3,7 @@ import { db } from '../data/db'
 import { getLastBackup, getSwaps } from '../data/store'
 import { longDate, type ISODate } from '../engine/dates'
 import type { Readiness } from '../engine/prescription'
+import type { SessionType } from '../engine/programme'
 import { DEPARTURE, daysToGo, LAST_DAY, START } from '../engine/programme'
 import type { ActiveSession } from '../engine/session'
 import { computeStats } from '../engine/stats'
@@ -18,7 +19,7 @@ export function TodayScreen({
 }: {
   today: ISODate
   active: ActiveSession | null
-  onStart: (date: ISODate, readiness: Readiness, rounds: number) => void
+  onStart: (date: ISODate, readiness: Readiness, rounds: number, type?: SessionType) => void
   onResume: () => void
   onDiscard: () => void
   onBackup: () => void
@@ -39,7 +40,15 @@ export function TodayScreen({
         <div className="muted small-print">{longDate(today)}</div>
         <h1>Snow Ready</h1>
         <div className="countdown">
-          <strong>{togo}</strong> {togo === 1 ? 'day' : 'days'} until Japan 🏂
+          {today === DEPARTURE ? (
+            <strong>Fly tonight ✈️</strong>
+          ) : today > DEPARTURE ? (
+            <strong>In Japan 🏂</strong>
+          ) : (
+            <>
+              <strong>{togo}</strong> {togo === 1 ? 'day' : 'days'} until your flight ✈️
+            </>
+          )}
         </div>
       </header>
 
@@ -81,6 +90,19 @@ export function TodayScreen({
         </button>
       )}
 
+      {today >= DEPARTURE && (
+        <div className="card col">
+          <h2 className="title">Ride days 🏂</h2>
+          <p className="small-print muted">Most first-day injuries happen on cold first runs. Do the warm-up before your first run, and stretch each evening so your legs recover for the next day.</p>
+          <button className="primary big" disabled={!!active} onClick={() => onStart(today, 'ready', 1, 'ride-am')}>
+            Pre-ride warm-up · 5 min
+          </button>
+          <button className="big" disabled={!!active} onClick={() => onStart(today, 'ready', 1, 'ride-pm')}>
+            Evening stretch · 8 min
+          </button>
+        </div>
+      )}
+
       {today > LAST_DAY ? (
         <CampSummary stats={stats} />
       ) : (
@@ -100,7 +122,6 @@ function CampSummary({ stats }: { stats: ReturnType<typeof computeStats> }) {
       <p>
         You did <strong>{stats.workoutsDone}</strong> workouts ({stats.strengthDone} strength) in {stats.minutes} minutes of training, {stats.adherence ?? 0}% of the plan.
       </p>
-      <p className="small-print muted">On riding days: 5 minutes of the warm-up and ankle rocks before your first run. Gentle mobility in the evenings helps for back-to-back days.</p>
     </div>
   )
 }

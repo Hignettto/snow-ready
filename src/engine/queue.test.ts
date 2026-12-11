@@ -3,6 +3,7 @@ import { planSession } from './prescription'
 import { buildQueue, estimateMinutes } from './queue'
 
 const settings = { restSeconds: 20, roundRestSeconds: 90 }
+const blocks = (q: { kind: string }[], kind: string) => q.filter((s, i) => s.kind === kind && q[i - 1]?.kind !== kind).length
 const count = (rounds: number) => {
   const q = buildQueue(planSession('2027-01-06', 'strength', 'ready', rounds), settings)
   const entries = new Set(q.filter((s) => s.kind === 'work').map((s) => `${s.round}:${s.exerciseId}`))
@@ -11,8 +12,9 @@ const count = (rounds: number) => {
     entries: entries.size,
     rests: q.filter((s) => s.kind === 'rest').length,
     roundRests: q.filter((s) => s.kind === 'roundRest').length,
-    warmups: q.filter((s) => s.kind === 'warmup').length,
-    cooldowns: q.filter((s) => s.kind === 'cooldown').length,
+    // the warm-up and cooldown each happen once, as one block at the start / end
+    warmups: blocks(q, 'warmup'),
+    cooldowns: blocks(q, 'cooldown'),
   }
 }
 
@@ -33,10 +35,15 @@ describe('strength queue', () => {
     const march = count(1).q.filter((s) => s.exerciseId === 'suitcase-march')
     expect(march.map((s) => s.side)).toEqual(['Left', 'Right'])
   })
+  it('warm-up comes first and cooldown last', () => {
+    const q = count(2).q
+    expect(q[0].kind).toBe('warmup')
+    expect(q[q.length - 1].kind).toBe('cooldown')
+  })
   it('estimates a sensible session length', () => {
     const m = estimateMinutes(count(2).q)
-    expect(m).toBeGreaterThan(15)
-    expect(m).toBeLessThan(35)
+    expect(m).toBeGreaterThan(20)
+    expect(m).toBeLessThan(40)
   })
 })
 
@@ -61,6 +68,6 @@ describe('readiness', () => {
     }
   })
   it('a strength session can never run in the final three days', () => {
-    expect(planSession('2027-01-22', 'strength', 'ready').type).toBe('easy-mobility')
+    expect(planSession('2027-01-20', 'strength', 'ready').type).toBe('easy-mobility')
   })
 })

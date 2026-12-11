@@ -113,7 +113,7 @@ export function SettingsScreen({ storageWarning }: { storageWarning: string }) {
 
       <h2>About</h2>
       <p className="small-print muted">
-        45-day plan from 10 Dec 2026 to 23 Jan 2027, departing 24 Jan. Equipment: one 10 kg kettlebell, a wall, the floor. Never train through sharp or joint pain.
+        43-day plan from 10 Dec 2026 to 21 Jan 2027, flying out that evening. Equipment: one 10 kg kettlebell, a wall, the floor. Never train through sharp or joint pain.
       </p>
     </div>
   )

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { applyCustom, cleanCustom, toggleExercise } from './custom'
 import { DIAGRAMS } from './diagrams'
 import { EXERCISES } from './exercises'
+import { MUSCLES } from './muscles'
 import { planSession, strengthCircuit } from './prescription'
 import { PHASES } from './programme'
 
@@ -41,6 +42,12 @@ describe('diagrams', () => {
     for (const id of Object.keys(EXERCISES)) {
       expect(DIAGRAMS[id], id).toBeDefined()
       expect(DIAGRAMS[id].labels.length).toBe(DIAGRAMS[id].frames.length)
+    }
+  })
+  it('every exercise you can do has a muscle map', () => {
+    for (const id of Object.keys(EXERCISES)) {
+      if (id === 'warmup' || id === 'cooldown') continue
+      expect(MUSCLES[id]?.main.length, id).toBeGreaterThan(0)
     }
   })
 })

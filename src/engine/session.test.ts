@@ -31,8 +31,12 @@ describe('guided session', () => {
   it('rests start and move on by themselves; exercises need you to confirm', () => {
     let s = startSession(plan, settings, 0)
     expect(s.steps[0].kind).toBe('warmup')
-    expect(s.timer.status).toBe('idle') // warm-up waits for you
-    s = completeStep(s, 0) // -> squat (reps)
+    expect(s.timer.status).toBe('running') // timed warm-up moves run hands-free
+    s = tick(s, 41_000)
+    expect(s.index).toBe(1) // moved on by itself
+    while (s.steps[s.index].kind === 'warmup') s = completeStep(s, 0)
+    expect(s.steps[s.index].exerciseId).toBe('goblet-squat')
+    expect(s.timer.status).toBe('idle') // reps wait for you
     s = completeStep(s, 0) // -> rest
     expect(s.steps[s.index].kind).toBe('rest')
     expect(s.timer.status).toBe('running')
@@ -51,6 +55,7 @@ describe('guided session', () => {
     s = completeStep(s, 0)
     s = previousStep(s, 0)
     expect(s.index).toBe(0)
+    expect(s.timer.status).toBe('running')
     while (s.index < s.steps.length) s = s.steps[s.index].exerciseId === 'plank' && s.steps[s.index].round === 2 ? skipStep(s, 0) : completeStep(s, 0)
     expect(summarise(s, 1_200_000)).toEqual({ status: 'partial', actualRounds: 1, durationSeconds: 1200 })
   })

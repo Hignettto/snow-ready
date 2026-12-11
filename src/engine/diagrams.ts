@@ -56,6 +56,42 @@ export const DIAGRAMS: Record<string, Diagram> = {
     labels: ['Quad stretch', 'Calf stretch'],
     wall: 88,
   },
+  march: { frames: [MARCH_NEAR, MARCH_FAR], labels: ['Knee up', 'Other knee'] },
+  'leg-swings': {
+    wall: 80,
+    frames: [s({ e1: [64, 34], w1: [78, 38], k1: [62, 66], a1: [74, 82], t1: [79, 78] }), s({ e1: [64, 34], w1: [78, 38], k1: [40, 67], a1: [30, 83], t1: [33, 88] })],
+    labels: ['Swing forward', 'Swing back'],
+  },
+  'hip-circles': {
+    front: true,
+    frames: [
+      { head: [52, 13], neck: [51, 22], hip: [44, 50], e1: [38, 38], w1: [43, 48], e2: [62, 37], w2: [53, 48], k1: [41, 70], a1: [42, 89], k2: [53, 70], a2: [58, 89] },
+      { head: [48, 13], neck: [49, 22], hip: [56, 50], e1: [38, 37], w1: [47, 48], e2: [62, 38], w2: [57, 48], k1: [47, 70], a1: [42, 89], k2: [59, 70], a2: [58, 89] },
+    ],
+    labels: ['Hips to one side', 'Circle round'],
+  },
+  'bw-squat': {
+    frames: [s({ e1: [60, 32], w1: [70, 32], e2: [59, 33], w2: [69, 33] }), { ...SQUAT, e1: [62, 46], w1: [74, 46], e2: [61, 47], w2: [73, 47] }],
+    labels: ['Arms forward', 'Sit down and back'],
+  },
+  'torso-twist': {
+    front: true,
+    frames: [
+      { ...STAND, e1: [38, 28], w1: [25, 30], e2: [42, 32], w2: [30, 34], k1: [44, 70], a1: [42, 89], k2: [56, 70], a2: [58, 89] },
+      { ...STAND, e1: [62, 28], w1: [75, 30], e2: [58, 32], w2: [70, 34], k1: [44, 70], a1: [42, 89], k2: [56, 70], a2: [58, 89] },
+    ],
+    labels: ['Turn one way', 'Turn the other'],
+  },
+  breathing: { frames: [{ ...BRIDGE_DOWN, e1: [64, 78], w1: [56, 80], e2: [64, 79], w2: [57, 81] }], labels: ['Knees bent, slow breaths'] },
+  'quad-stretch': { wall: 76, frames: [s({ k1: [49, 70], a1: [38, 54], t1: [34, 50], e1: [44, 40], w1: [38, 52], e2: [62, 34], w2: [74, 38] })], labels: ['Heel to bottom, knees together'] },
+  'hamstring-stretch': {
+    frames: [{ head: [69, 33], neck: [62, 38], hip: [44, 56], e1: [60, 50], w1: [62, 62], e2: [59, 51], w2: [61, 63], k1: [60, 72], a1: [74, 87], t1: [77, 81], k2: [46, 72], a2: [46, 89] }],
+    labels: ['Front leg straight, hinge forward'],
+  },
+  'figure-4': {
+    frames: [{ head: [79, 82], neck: [71, 85], hip: [43, 85], e1: [58, 74], w1: [46, 68], e2: [58, 75], w2: [46, 69], k1: [52, 64], a1: [37, 66], t1: [33, 63], k2: [36, 66], a2: [24, 74], t2: [22, 69] }],
+    labels: ['Ankle over knee, pull in'],
+  },
   'goblet-squat': {
     frames: [s({ e1: [56, 34], w1: [59, 27], e2: [55, 35], w2: [58, 28], kb: [62, 29] }), { ...SQUAT, kb: [69, 47] }],
     labels: ['Bell at chest', 'Sit down and back'],

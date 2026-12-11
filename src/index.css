@@ -161,3 +161,10 @@ details[open] .chev { transform: rotate(180deg); }
 .plan-edit li.off .exname { text-decoration: line-through; color: var(--muted); }
 .plan-edit li.added { border-left: 4px solid var(--accent); }
 .up-next .diagram { margin-top: 8px; }
+.muscles { display: flex; align-items: center; gap: 12px; background: #12222f; border-radius: 14px; padding: 8px 12px; align-self: stretch; text-align: left; }
+.muscles svg { width: 112px; flex: none; }
+.muscles .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 2px; }
+.dot.work { background: #8fe3c8; }
+.dot.also { background: #4f9f8a; }
+.dot.stretch { background: #7fb6ff; }
+.dot.stretch-also { background: #4d77a6; }

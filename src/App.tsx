@@ -6,7 +6,7 @@ import { db } from './data/db'
 import { clearActive, getActive, getCustom, getSettings, getSwaps, saveActive } from './data/store'
 import { todayISO, type ISODate } from './engine/dates'
 import { planSession, type Readiness } from './engine/prescription'
-import { sessionType } from './engine/programme'
+import { sessionType, type SessionType } from './engine/programme'
 import { startSession } from './engine/session'
 import { CalendarScreen } from './screens/CalendarScreen'
 import { ExercisesScreen } from './screens/ExercisesScreen'
@@ -59,9 +59,9 @@ export default function App() {
     return <GuidedScreen key={active.startedAt} initial={active} sound={settings.sound} onClose={() => setGuiding(false)} />
   }
 
-  const start = async (date: ISODate, readiness: Readiness, rounds: number) => {
+  const start = async (date: ISODate, readiness: Readiness, rounds: number, type?: SessionType) => {
     const swaps = await getSwaps(db)
-    const plan = planSession(date, sessionType(date, swaps), readiness, rounds, await getCustom(db))
+    const plan = planSession(date, type ?? sessionType(date, swaps), readiness, rounds, await getCustom(db))
     try {
       await saveActive(db, startSession(plan, settings, Date.now()))
       setGuiding(true)
