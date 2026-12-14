@@ -36,7 +36,7 @@ export function computeStats(logs: Log[], swaps: Swaps, today: ISODate): Stats {
 }
 
 /**
- * Days in a row with a finished session (completed, or tennis), counting back from today.
+ * Days in a row with a session done (completed, partial, or tennis), counting back from today.
  * Planned rest days with nothing logged don't break the streak (and don't add to it).
  * If today isn't done yet, the streak still stands from yesterday.
  */
@@ -47,7 +47,7 @@ export function currentStreak(logs: Log[], swaps: Swaps, today: ISODate): number
   let streak = 0
   for (let d = today; d >= first; d = addDays(d, -1)) {
     const log = byDate.get(d)
-    if (countsAsDone(log)) streak++
+    if (countsAsDone(log) || log?.status === 'partial') streak++
     else if (d === today) continue
     else if (sessionType(d, swaps) === 'rest' && !log) continue
     else break

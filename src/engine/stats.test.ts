@@ -21,8 +21,9 @@ describe('streak', () => {
   it('is broken by a missed workout day', () => {
     expect(currentStreak([log('2026-12-10'), log('2026-12-12')], {}, '2026-12-12')).toBe(1)
   })
-  it('is broken by a partial or skipped session; tennis counts', () => {
-    expect(currentStreak([log('2026-12-10'), log('2026-12-11', 'partial'), log('2026-12-12')], {}, '2026-12-12')).toBe(1)
+  it('is broken by a skipped session; partial and tennis count', () => {
+    expect(currentStreak([log('2026-12-10'), log('2026-12-11', 'skipped'), log('2026-12-12')], {}, '2026-12-12')).toBe(1)
+    expect(currentStreak([log('2026-12-10'), log('2026-12-11', 'partial'), log('2026-12-12')], {}, '2026-12-12')).toBe(3)
     expect(currentStreak([log('2026-12-11', 'tennis'), log('2026-12-12')], {}, '2026-12-12')).toBe(2)
   })
   it('a completed rest-day walk counts', () => {
