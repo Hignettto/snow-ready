@@ -6,7 +6,7 @@ import type { Readiness } from '../engine/prescription'
 import type { SessionType } from '../engine/programme'
 import { DEPARTURE, daysToGo, LAST_DAY, START } from '../engine/programme'
 import type { ActiveSession } from '../engine/session'
-import { computeStats } from '../engine/stats'
+import { computeStats, currentStreak } from '../engine/stats'
 import { DayView } from './DayView'
 
 export function TodayScreen({
@@ -30,6 +30,7 @@ export function TodayScreen({
   if (!logs || !swaps || lastBackup === undefined) return null
 
   const stats = computeStats(logs, swaps, today)
+  const streak = currentStreak(logs, swaps, today)
   const togo = daysToGo(today)
   const date = today < START ? START : today
   const backupOld = logs.length > 0 && (lastBackup == null || Date.now() - lastBackup > 7 * 86_400_000)
@@ -54,6 +55,10 @@ export function TodayScreen({
 
       {today < DEPARTURE && (
         <div className="tiles">
+          <div className="tile">
+            <div className="v">{streak}{streak > 0 ? ' 🔥' : ''}</div>
+            <div className="l">day streak</div>
+          </div>
           <div className="tile">
             <div className="v">{stats.workoutsDone}</div>
             <div className="l">workouts done</div>

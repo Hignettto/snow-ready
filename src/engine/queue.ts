@@ -2,7 +2,7 @@
 
 import { COOLDOWN, doseText, WARMUP, type Prescribed, type SessionPlan } from './prescription'
 
-export type StepKind = 'warmup' | 'work' | 'rest' | 'roundRest' | 'cooldown'
+export type StepKind = 'warmup' | 'work' | 'rest' | 'roundRest' | 'cooldown' | 'transition'
 
 export interface Step {
   kind: StepKind
@@ -60,7 +60,21 @@ export function buildQueue(plan: SessionPlan, settings: QueueSettings): Step[] {
     }
   }
   steps.push(...COOLDOWN.flatMap((p) => workSteps(p, undefined, 'cooldown')))
-  return steps
+  return withTransitions(steps)
+}
+
+export const TRANSITION_SECONDS = 5
+
+/**
+ * Timed warm-up and cooldown moves start by themselves, so each one gets a short
+ * "get into position" countdown first (not before the very first step of the session).
+ */
+function withTransitions(steps: Step[]): Step[] {
+  return steps.flatMap((st, i) =>
+    i > 0 && st.seconds && (st.kind === 'warmup' || st.kind === 'cooldown')
+      ? [{ kind: 'transition' as const, exerciseId: st.exerciseId, name: 'Get into position', detail: `${TRANSITION_SECONDS} sec`, seconds: TRANSITION_SECONDS }, st]
+      : [st],
+  )
 }
 
 /** Rough session length in minutes (about 4 seconds per rep plus changeover time). */

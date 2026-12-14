@@ -1,7 +1,7 @@
 // Progress numbers worked out from the logs (never stored).
 
 import type { Log } from '../data/db'
-import type { ISODate } from './dates'
+import { addDays, type ISODate } from './dates'
 import { CAMP_DATES, sessionType, type Swaps } from './programme'
 
 export interface Stats {
@@ -33,4 +33,24 @@ export function computeStats(logs: Log[], swaps: Swaps, today: ISODate): Stats {
     strengthDone: logs.filter((l) => l.type === 'strength' && countsAsDone(l)).length,
     restDayWalks: logs.filter((l) => l.type === 'rest' && l.status === 'completed').length,
   }
+}
+
+/**
+ * Days in a row with a finished session (completed, or tennis), counting back from today.
+ * Planned rest days with nothing logged don't break the streak (and don't add to it).
+ * If today isn't done yet, the streak still stands from yesterday.
+ */
+export function currentStreak(logs: Log[], swaps: Swaps, today: ISODate): number {
+  const byDate = new Map(logs.map((l) => [l.date, l]))
+  const first = logs.reduce<ISODate | null>((m, l) => (m == null || l.date < m ? l.date : m), null)
+  if (!first) return 0
+  let streak = 0
+  for (let d = today; d >= first; d = addDays(d, -1)) {
+    const log = byDate.get(d)
+    if (countsAsDone(log)) streak++
+    else if (d === today) continue
+    else if (sessionType(d, swaps) === 'rest' && !log) continue
+    else break
+  }
+  return streak
 }
