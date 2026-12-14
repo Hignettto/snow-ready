@@ -24,7 +24,7 @@ export interface ActiveSession {
   startedAt: number
 }
 
-const isRest = (s: Step | undefined) => s?.kind === 'rest' || s?.kind === 'roundRest'
+const isRest = (s: Step | undefined) => s?.kind === 'rest' || s?.kind === 'roundRest' || s?.kind === 'transition'
 /** Rests, and timed warm-up and cooldown moves, run hands-free: they start and move on by themselves. */
 export const isAuto = (s: Step | undefined) => isRest(s) || ((s?.kind === 'warmup' || s?.kind === 'cooldown') && !!s.seconds)
 

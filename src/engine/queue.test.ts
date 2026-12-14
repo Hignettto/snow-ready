@@ -3,7 +3,10 @@ import { planSession } from './prescription'
 import { buildQueue, estimateMinutes } from './queue'
 
 const settings = { restSeconds: 20, roundRestSeconds: 90 }
-const blocks = (q: { kind: string }[], kind: string) => q.filter((s, i) => s.kind === kind && q[i - 1]?.kind !== kind).length
+const blocks = (all: { kind: string }[], kind: string) => {
+  const q = all.filter((s) => s.kind !== 'transition')
+  return q.filter((s, i) => s.kind === kind && q[i - 1]?.kind !== kind).length
+}
 const count = (rounds: number) => {
   const q = buildQueue(planSession('2027-01-06', 'strength', 'ready', rounds), settings)
   const entries = new Set(q.filter((s) => s.kind === 'work').map((s) => `${s.round}:${s.exerciseId}`))
@@ -39,6 +42,22 @@ describe('strength queue', () => {
     const q = count(2).q
     expect(q[0].kind).toBe('warmup')
     expect(q[q.length - 1].kind).toBe('cooldown')
+  })
+  it('adds a 5 sec "get into position" before each timed warm-up and cooldown move, never elsewhere', () => {
+    const q = count(2).q
+    q.forEach((s, i) => {
+      if (s.kind !== 'transition') return
+      expect(s.seconds).toBe(5)
+      expect(q[i + 1].exerciseId).toBe(s.exerciseId)
+      expect(['warmup', 'cooldown']).toContain(q[i + 1].kind)
+      expect(q[i + 1].seconds).toBeGreaterThan(0)
+    })
+    q.forEach((s, i) => {
+      if (i > 0 && s.seconds && (s.kind === 'warmup' || s.kind === 'cooldown')) expect(q[i - 1].kind).toBe('transition')
+    })
+    expect(q[0].kind).toBe('warmup')
+    const firstCool = q.findIndex((s) => s.kind === 'cooldown')
+    expect(q[firstCool - 1].kind).toBe('transition')
   })
   it('estimates a sensible session length', () => {
     const m = estimateMinutes(count(2).q)

@@ -33,8 +33,12 @@ describe('guided session', () => {
     expect(s.steps[0].kind).toBe('warmup')
     expect(s.timer.status).toBe('running') // timed warm-up moves run hands-free
     s = tick(s, 41_000)
-    expect(s.index).toBe(1) // moved on by itself
-    while (s.steps[s.index].kind === 'warmup') s = completeStep(s, 0)
+    expect(s.steps[s.index].kind).toBe('transition') // 5 sec to get into position
+    expect(s.timer.status).toBe('running')
+    s = tick(s, 46_000)
+    expect(s.steps[s.index].exerciseId).toBe('leg-swings') // and on by itself again
+    expect(s.timer.status).toBe('running')
+    while (s.steps[s.index].kind === 'warmup' || s.steps[s.index].kind === 'transition') s = completeStep(s, 0)
     expect(s.steps[s.index].exerciseId).toBe('goblet-squat')
     expect(s.timer.status).toBe('idle') // reps wait for you
     s = completeStep(s, 0) // -> rest

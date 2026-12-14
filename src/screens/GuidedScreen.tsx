@@ -21,7 +21,7 @@ import { Diagram } from './Diagram'
 import { MuscleMap } from './MuscleMap'
 import { minutesText, Sheet, STATUS_LABEL } from './ui'
 
-const KIND_LABEL = { warmup: 'Warm-up', work: 'Exercise', rest: 'Rest', roundRest: 'Round recovery', cooldown: 'Cooldown' }
+const KIND_LABEL = { warmup: 'Warm-up', work: 'Exercise', rest: 'Rest', roundRest: 'Round recovery', cooldown: 'Cooldown', transition: 'Get ready' }
 
 export function GuidedScreen({ initial, sound, onClose }: { initial: ActiveSession; sound: boolean; onClose: () => void }) {
   const [s, setS] = useState(initial)
@@ -112,9 +112,9 @@ export function GuidedScreen({ initial, sound, onClose }: { initial: ActiveSessi
 
   const step = s.steps[s.index]
   const ex = EXERCISES[step.exerciseId]
-  const next = s.steps.slice(s.index + 1).find((x) => x.kind !== 'rest' && x.kind !== 'roundRest')
+  const next = s.steps.slice(s.index + 1).find((x) => x.kind !== 'rest' && x.kind !== 'roundRest' && x.kind !== 'transition')
   const left = remainingMs(s.timer, now)
-  const isRest = step.kind === 'rest' || step.kind === 'roundRest'
+  const isRest = step.kind === 'rest' || step.kind === 'roundRest' || step.kind === 'transition'
   const timed = !!step.seconds
   const t = s.timer.status
   const doneWork = s.results.filter((r, i) => r && s.steps[i].kind === 'work').length
@@ -137,7 +137,7 @@ export function GuidedScreen({ initial, sound, onClose }: { initial: ActiveSessi
 
       <div className="stage">
         <div className="kind">{KIND_LABEL[step.kind]}</div>
-        <h1 className="exercise">{isRest ? (step.kind === 'rest' ? 'Rest' : 'Round recovery') : step.name}</h1>
+        <h1 className="exercise">{isRest ? (step.kind === 'transition' ? 'Get into position' : step.kind === 'rest' ? 'Rest' : 'Round recovery') : step.name}</h1>
         {step.side && <div className={`side ${step.side.toLowerCase()}`}>{step.side.toUpperCase()} SIDE</div>}
         {!isRest && <div className="dose">{step.reps ? `${step.reps} reps${step.perSide ? ' each side' : ''}` : step.detail}</div>}
         {step.load && <div className="muted">{step.load}</div>}
@@ -181,7 +181,7 @@ export function GuidedScreen({ initial, sound, onClose }: { initial: ActiveSessi
               +15 sec
             </button>
             <button className="primary grow" onClick={() => act(completeStep)}>
-              Skip rest ›
+              {step.kind === 'transition' ? 'Start now ›' : 'Skip rest ›'}
             </button>
           </div>
         ) : timed && t !== 'done' ? (
